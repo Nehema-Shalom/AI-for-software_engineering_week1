@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky Academy Prototype</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for clean, simple design and hover effects */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8faff; /* Light background */
+        }
+        .card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+        }
+        .lesson-item:hover {
+            background-color: #f0f9ff; /* Light blue on hover */
+        }
+        .btn-complete {
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+        .btn-complete:hover:not(:disabled) {
+            background-color: #0d9488; /* Darker teal on hover */
+            transform: translateY(-1px);
+        }
+        .btn-back:hover {
+            transform: translateX(-5px);
+            color: #1d4ed8;
+        }
+        /* Style for the sign-up button hover */
+        .btn-signup:hover {
+            background-color: #3730a3; /* Darker indigo */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex justify-center items-start">
+
+    <!-- SIGN UP VIEW (Initial State) -->
+    <div id="signup-view" class="w-full max-w-lg mt-16 bg-white p-8 rounded-xl shadow-2xl transition-all duration-500">
+        <h2 class="text-3xl font-bold text-indigo-700 mb-2 text-center">Welcome to Sky Academy</h2>
+        <p class="text-gray-600 mb-6 text-center">Sign up to start your learning journey.</p>
+        
+        <form id="signup-form" onsubmit="event.preventDefault(); handleSignUp()" class="space-y-6">
+            <div>
+                <label for="signup-username" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                <input type="text" id="signup-username" required 
+                       class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" 
+                       placeholder="e.g., Mia Wambui">
+            </div>
+            <div>
+                <label for="signup-email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                <input type="email" id="signup-email" required 
+                       class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-indigo-500 focus:border-indigo-500" 
+                       placeholder="you@example.com">
+            </div>
+            
+            <p id="signup-error" class="text-red-500 text-sm h-4"></p>
+
+            <button type="submit" 
+                    class="btn-signup w-full py-3 px-4 rounded-lg text-white font-bold text-lg bg-indigo-600 transition duration-300">
+                Start Learning Now
+            </button>
+        </form>
+    </div>
+
+    <!-- MAIN APP CONTENT (Hidden until sign up) -->
+    <div id="main-content" class="w-full max-w-4xl hidden">
+        
+        <!-- Header -->
+        <header class="text-center py-6 mb-8 bg-white rounded-xl shadow-lg">
+            <h1 class="text-4xl font-bold text-indigo-700">Kazilink Academy</h1>
+            <p class="text-lg text-gray-500 mt-2">Upskilling for the future of work.</p>
+        </header>
+
+        <main>
+            <!-- Home View (Course List) -->
+            <div id="home-view" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Course cards will be rendered here -->
+            </div>
+
+            <!-- Detail View (Lessons and Progress) -->
+            <div id="detail-view" class="hidden bg-white p-6 sm:p-8 rounded-xl shadow-lg">
+                <button onclick="showHomeView()" class="btn-back flex items-center mb-6 text-indigo-500 font-semibold transition duration-300">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                    Back to All Courses
+                </button>
+                <h2 id="course-detail-title" class="text-3xl font-bold text-gray-800 mb-4"></h2>
+                <p id="course-detail-description" class="text-gray-600 mb-6"></p>
+
+                <!-- Progress Bar -->
+                <div class="mb-6">
+                    <h3 class="text-xl font-semibold text-gray-700 mb-2">Progress</h3>
+                    <div class="w-full bg-gray-200 rounded-full h-3">
+                        <div id="progress-bar" class="bg-teal-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="progress-text" class="text-sm text-gray-500 mt-1">0% Complete</p>
+                </div>
+
+                <!-- Lessons List -->
+                <div class="mb-8">
+                    <h3 class="text-xl font-semibold text-gray-700 mb-3">Lessons</h3>
+                    <ul id="lessons-list" class="space-y-3">
+                        <!-- Lessons will be rendered here -->
+                    </ul>
+                </div>
+
+                <!-- Complete Course Button -->
+                <button id="complete-course-btn" onclick="" class="w-full py-3 px-4 rounded-lg text-white font-bold text-lg btn-complete bg-teal-600 disabled:bg-gray-400" disabled>
+                    Mark Course as Completed
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // --- DATA STORE ---
+        let courses = [
+            { id: 1, title: "Introduction to Data analysis", description: "Learn the fundamentals of data analysis using Python and pandas.", completed: false,
+                lessons: [
+                    { title: "1. Introduction to Data analysis", completed: false },
+                    { title: "2. Data Cleaning and Preprocessing", completed: false },
+                    { title: "3. Exploratory Data Analysis (EDA)", completed: false }
+                ]
+            },
+            { id: 2, title: "Introduction to Web development", description: "Learn the fundamentals of web development, including HTML, CSS, and JavaScript.", completed: false,
+                lessons: [
+                    { title: "1. HTML Structure", completed: false },
+                    { title: "2. CSS Fundamentals", completed: false },
+                    { title: "3. Responsive Design (Mobile First)", completed: false },
+                    { title: "4. Hover Effects and Transitions", completed: false }
+                ]
+            },
+            { id: 3, title: "JavaScript Fundamentals", description: "Add dynamic features and logic to your web applications.", completed: false,
+                lessons: [
+                    { title: "1. Variables and Functions", completed: false },
+                    { title: "2. DOM Manipulation", completed: false },
+                    { title: "3. Asynchronous Programming", completed: false }
+                ]
+            }
+        ];
+
+        // --- AUTHENTICATION STATE (Temporary, replaces localStorage/Firebase for this prototype) ---
+        let isUserSignedUp = false;
+
+        // --- DOM REFERENCES ---
+        const signUpView = document.getElementById('signup-view');
+        const mainContent = document.getElementById('main-content');
+        const signUpError = document.getElementById('signup-error');
+        
+        const homeView = document.getElementById('home-view');
+        const detailView = document.getElementById('detail-view');
+        const courseDetailTitle = document.getElementById('course-detail-title');
+        const courseDetailDescription = document.getElementById('course-detail-description');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const lessonsList = document.getElementById('lessons-list');
+        const completeCourseBtn = document.getElementById('complete-course-btn');
+        let currentCourseId = null;
+
+        // --- AUTH FUNCTIONS ---
+
+        /**
+         * Handles the sign-up form submission.
+         */
+        window.handleSignUp = function() {
+            const usernameInput = document.getElementById('signup-username');
+            const emailInput = document.getElementById('signup-email');
+
+            const username = usernameInput.value.trim();
+            const email = emailInput.value.trim();
+            
+            signUpError.textContent = '';
+
+            if (username.length < 2) {
+                signUpError.textContent = 'Please enter your full name.';
+                return;
+            }
+            if (!email.includes('@') || email.length < 5) {
+                signUpError.textContent = 'Please enter a valid email address.';
+                return;
+            }
+
+            // Simulate successful sign-up
+            isUserSignedUp = true;
+            console.log('User signed up successfully:', { username, email });
+            
+            // Proceed to the main application
+            checkAuthAndRender();
+        }
+
+        /**
+         * Checks if the user is signed up and displays the appropriate view.
+         */
+        function checkAuthAndRender() {
+            if (isUserSignedUp) {
+                signUpView.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+                // Center the main content instead of the signup view
+                document.body.classList.remove('items-start'); 
+                renderCourseList();
+            } else {
+                signUpView.classList.remove('hidden');
+                mainContent.classList.add('hidden');
+            }
+        }
+
+        // --- CORE APPLICATION FUNCTIONS ---
+
+        /**
+         * Calculates the completion percentage for a given course.
+         */
+        function calculateProgress(course) {
+            if (!course.lessons.length) return 0;
+            const completedLessons = course.lessons.filter(l => l.completed).length;
+            return Math.round((completedLessons / course.lessons.length) * 100);
+        }
+
+        /**
+         * Renders the list of all courses on the home view.
+         */
+        function renderCourseList() {
+            homeView.innerHTML = '';
+            courses.forEach(course => {
+                const progress = calculateProgress(course);
+                const progressColor = course.completed ? 'bg-green-500' : 'bg-blue-500';
+                const buttonText = course.completed ? 'View (Completed)' : (progress > 0 ? 'Continue Course' : 'Start Course');
+
+                const cardHtml = `
+                    <div class="card bg-white p-6 rounded-xl border-t-4 ${course.completed ? 'border-green-500' : 'border-indigo-500'} cursor-pointer">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">${course.title}</h3>
+                        <p class="text-gray-500 text-sm mb-4">${course.description}</p>
+                        
+                        <!-- Progress Indicator -->
+                        <div class="mb-4">
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="${progressColor} h-2 rounded-full" style="width: ${progress}%"></div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">${progress}% Complete</p>
+                        </div>
+
+                        <button onclick="event.stopPropagation(); viewCourse(${course.id})" 
+                                class="w-full py-2 rounded-lg font-semibold text-white transition duration-300 ${course.completed ? 'bg-green-600' : 'bg-indigo-600 hover:bg-indigo-700'}">
+                            ${buttonText}
+                        </button>
+                    </div>
+                `;
+                homeView.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        }
+
+        /**
+         * Switches the view to the course detail page.
+         * @param {number} courseId The ID of the course to display.
+         */
+        window.viewCourse = function(courseId) {
+            const course = courses.find(c => c.id === courseId);
+            if (!course) return;
+
+            currentCourseId = courseId;
+            
+            // Set details
+            courseDetailTitle.textContent = course.title;
+            courseDetailDescription.textContent = course.description;
+
+            // Render lessons, progress, and button state
+            renderCourseDetail(course);
+
+            // Switch views
+            homeView.classList.add('hidden');
+            detailView.classList.remove('hidden');
+        }
+
+        /**
+         * Renders the lessons, progress bar, and completion button state for the current course.
+         */
+        function renderCourseDetail(course) {
+            lessonsList.innerHTML = '';
+            const progress = calculateProgress(course);
+            const totalLessons = course.lessons.length;
+
+            // Update progress bar
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${progress}% Complete (${course.lessons.filter(l => l.completed).length}/${totalLessons} lessons)`;
+
+            // Render lessons list
+            course.lessons.forEach((lesson, index) => {
+                const isCompleted = lesson.completed;
+                const lessonHtml = `
+                    <li class="lesson-item flex justify-between items-center bg-gray-50 p-4 rounded-lg transition duration-200 border border-gray-100">
+                        <span class="font-medium ${isCompleted ? 'text-gray-400 line-through' : 'text-gray-700'}">${lesson.title}</span>
+                        ${isCompleted 
+                            ? `<span class="text-green-600 font-semibold flex items-center">
+                                <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                Completed
+                            </span>`
+                            : `<button onclick="markLessonCompleted(${course.id}, ${index})" 
+                                      class="py-1 px-3 text-sm rounded-full text-teal-600 border border-teal-500 hover:bg-teal-500 hover:text-white transition duration-300">
+                                      Mark Done
+                              </button>`
+                        }
+                    </li>
+                `;
+                lessonsList.insertAdjacentHTML('beforeend', lessonHtml);
+            });
+
+            // Update course completion button
+            completeCourseBtn.onclick = () => markCourseCompleted(course.id);
+            if (course.completed) {
+                completeCourseBtn.textContent = 'Course Already Completed!';
+                completeCourseBtn.disabled = true;
+                completeCourseBtn.classList.remove('bg-teal-600', 'hover:bg-teal-700');
+                completeCourseBtn.classList.add('bg-green-600');
+            } else if (progress === 100) {
+                completeCourseBtn.textContent = 'Awesome! Mark Course as Completed';
+                completeCourseBtn.disabled = false;
+                completeCourseBtn.classList.remove('bg-gray-400');
+                completeCourseBtn.classList.add('bg-teal-600', 'hover:bg-teal-700');
+            } else {
+                completeCourseBtn.textContent = `Finish ${100 - progress}% to Complete Course`;
+                completeCourseBtn.disabled = true;
+                completeCourseBtn.classList.add('bg-gray-400');
+                completeCourseBtn.classList.remove('bg-teal-600', 'hover:bg-teal-700');
+            }
+        }
+
+        /**
+         * Marks a specific lesson as completed and updates the UI.
+         */
+        window.markLessonCompleted = function(courseId, lessonIndex) {
+            const course = courses.find(c => c.id === courseId);
+            if (course && course.lessons[lessonIndex]) {
+                course.lessons[lessonIndex].completed = true;
+                course.completed = calculateProgress(course) === 100;
+
+                renderCourseDetail(course);
+                console.log(`Lesson ${lessonIndex + 1} of Course ${courseId} marked complete.`);
+            }
+        }
+
+        /**
+         * Marks the entire course as completed.
+         */
+        window.markCourseCompleted = function(courseId) {
+            const course = courses.find(c => c.id === courseId);
+            if (course && calculateProgress(course) === 100) {
+                course.completed = true;
+                // Ensure all lessons are marked as complete
+                course.lessons.forEach(lesson => lesson.completed = true);
+
+                renderCourseDetail(course);
+                console.log(`Course ${courseId} officially completed!`);
+            }
+        }
+
+        /**
+         * Switches the view back to the home page (course list).
+         */
+        window.showHomeView = function() {
+            currentCourseId = null;
+            renderCourseList();
+            detailView.classList.add('hidden');
+            homeView.classList.remove('hidden');
+        }
+
+        // --- INITIALIZATION ---
+        // Start the application by checking authentication status
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuthAndRender();
+        });
+
+    </script>
+</body>
+</html>
